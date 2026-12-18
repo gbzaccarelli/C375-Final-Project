@@ -15,11 +15,8 @@
 #include <string>
 #include <vector>
 
-using Tour = std::vector<int>;  // permutation of 0..n-1; the return to start is implicit
+using Tour = std::vector<int>; 
 
-// --------------------------------------------------------------------------- //
-// Problem model
-// --------------------------------------------------------------------------- //
 struct Point {
     double x, y;
 };
@@ -28,9 +25,9 @@ class Instance {
 public:
     std::string name = "tsp";
     int n = 0;
-    std::vector<Point> coords;  // may be empty if built from a raw matrix
+    std::vector<Point> coords;  // may be empty if built new
 
-    // ---- constructors --------------------------------------------------- //
+
     static Instance fromCoords(const std::vector<Point>& pts, const std::string& name = "tsp") {
         Instance inst;
         inst.name = name;
@@ -44,7 +41,7 @@ public:
         return inst;
     }
 
-    // Build from your own (possibly asymmetric) n x n matrix, row-major.
+
     static Instance fromMatrix(int n, const std::vector<double>& matrix,
                                const std::string& name = "tsp") {
         if (matrix.size() != static_cast<size_t>(n) * n)
@@ -56,7 +53,7 @@ public:
         return inst;
     }
 
-    // Random Euclidean instance with n cities in a size x size square.
+
     static Instance random(int n, uint64_t seed = 42, double size = 100.0) {
         std::mt19937_64 rng(seed);
         std::uniform_real_distribution<double> u(0.0, size);
@@ -65,7 +62,7 @@ public:
         return fromCoords(pts, "random" + std::to_string(n));
     }
 
-    // Text file with one "x y" pair per line (blank lines and '#' lines ignored).
+
     static Instance fromFile(const std::string& path) {
         std::ifstream in(path);
         if (!in) throw std::runtime_error("cannot open " + path);
@@ -82,11 +79,11 @@ public:
         return fromCoords(pts, path);
     }
 
-    // ---- data access ---------------------------------------------------- //
+
     double dist(int i, int j) const { return dist_[idx(n, i, j)]; }
 
-    // ---- evaluation ----------------------------------------------------- //
-    // Total length of the closed tour (includes the edge back to the start).
+
+    // Total length of the closed tour 
     double tourLength(const Tour& t) const {
         double total = 0.0;
         for (size_t i = 0; i < t.size(); ++i) total += dist(t[i], t[(i + 1) % t.size()]);
@@ -108,9 +105,6 @@ public:
         if (!isValid(t)) throw std::runtime_error("Invalid tour: must visit each city exactly once");
     }
 
-    // ---- move helpers for local search / metaheuristics ----------------- //
-    // Change in length if the segment t[i+1..j] is reversed (symmetric TSP).
-    // Negative means improvement. Requires 0 <= i < j < n.
     double twoOptDelta(const Tour& t, int i, int j) const {
         int a = t[i], b = t[(i + 1) % n];
         int c = t[j], e = t[(j + 1) % n];
@@ -129,8 +123,7 @@ public:
         return t;
     }
 
-    // ---- visualisation -------------------------------------------------- //
-    // Writes an SVG image of the cities and (optionally) a tour. No libraries needed.
+    // visuals
     void saveSvg(const std::string& path, const Tour& t = {}, const std::string& title = "") const {
         if (coords.empty()) throw std::runtime_error("Instance has no coordinates to plot");
         const double W = 600, pad = 30;
@@ -171,14 +164,12 @@ private:
 };
 
 // --------------------------------------------------------------------------- //
-// Solution + solver interface
-// --------------------------------------------------------------------------- //
 struct Solution {
     Tour tour;
     double length = 0.0;
     std::string solver;
     double runtime = 0.0;          // seconds
-    std::vector<double> history;   // optional: best length over time
+    std::vector<double> history;  
 };
 
 inline std::ostream& operator<<(std::ostream& os, const Solution& s) {
@@ -187,7 +178,6 @@ inline std::ostream& operator<<(std::ostream& os, const Solution& s) {
               << s.runtime << "s";
 }
 
-// Subclass this and implement solveImpl. solve() handles timing and validation.
 class Solver {
 public:
     explicit Solver(std::string name) : name_(std::move(name)) {}
@@ -198,12 +188,12 @@ public:
         std::vector<double> history;
         Tour tour = solveImpl(inst, history);
         std::chrono::duration<double> dt = std::chrono::steady_clock::now() - start;
-        inst.check(tour);  // catches bugs in your algorithm
+        inst.check(tour); //bugggggggggg
         return {tour, inst.tourLength(tour), name_, dt.count(), history};
     }
 
 protected:
-    // Return a tour; optionally push best-length-so-far values into `history`.
+    // Return a tour
     virtual Tour solveImpl(const Instance& inst, std::vector<double>& history) = 0;
 
 private:

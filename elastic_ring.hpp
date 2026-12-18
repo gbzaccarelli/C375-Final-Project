@@ -1,4 +1,5 @@
 
+//Gianni Zaccarelli
 #pragma once
 
 #include "tsp_model.hpp"
@@ -18,7 +19,7 @@ protected:
         if (n <= 3) return best;
 
         std::mt19937_64 rng(seed_);
-        double bestLen = 1e300;
+         double bestLen = 1e300;
         for (int r = 0; r < restarts_; ++r) {
             Tour t = growRing(inst, rng);
             polish(inst, t);
@@ -38,7 +39,7 @@ private:
 
     Tour growRing(const Instance& inst, std::mt19937_64& rng) const {
         const int n = inst.n;
-        const int m = std::max(8, 4 * n);  // neurons on the ring
+        const int m = std::max(8, 4 *n);  // neurons on the ring
 
         double minx = inst.coords[0].x, maxx = minx, miny = inst.coords[0].y, maxy = miny;
         for (const auto& p : inst.coords) {
@@ -46,16 +47,14 @@ private:
             miny = std::min(miny, p.y); maxy = std::max(maxy, p.y);
         }
         const double cx = (minx + maxx) / 2, cy = (miny + maxy) / 2;
-        const double rad = 0.25 * std::max({maxx - minx, maxy - miny, 1e-9});
+        const double rad = 0.25 * std::max({maxx - minx, maxy- miny, 1e-9});
         const double twoPi = 6.283185307179586;
 
         std::vector<Point> ring(m);
         for (int k = 0; k < m; ++k)
-            ring[k] = {cx + rad * std::cos(twoPi * k / m), cy + rad * std::sin(twoPi * k / m)};
+            ring[k] = {cx + rad * std::cos(twoPi * k / m), cy + rad *std::sin(twoPi * k / m)};
 
-        const double sigma0 = std::max(2.0, 0.1 * m), sigmaEnd = 0.7;
-        const double alpha0 = 0.8, alphaEnd = 0.02;
-        const long total = static_cast<long>(epochs_) * n;
+        //const double sigma0 = std::max(2.0, 0.1 * m), sigmaEnd = 0.7;
 
         std::vector<int> order(n);
         std::iota(order.begin(), order.end(), 0);
@@ -63,9 +62,9 @@ private:
         for (int e = 0; e < epochs_; ++e) {
             std::shuffle(order.begin(), order.end(), rng);
             for (int c : order) {
-                double frac = static_cast<double>(step++) / total;
-                double sigma = sigma0 * std::pow(sigmaEnd / sigma0, frac);
-                double alpha = alpha0 * std::pow(alphaEnd / alpha0, frac);
+                double frac = static_cast<double>(step++) / static_cast<long>(epochs_) * n;
+                double sigma = std::max(2.0, 0.1 * m) * std::pow(0.7 / std::max(2.0, 0.1 * m), frac);
+                double alpha = 0.8 * std::pow(0.02/ 0.8, frac);
 
                 const Point& city = inst.coords[c];
                 int win = nearestNeuron(ring, city);
@@ -122,9 +121,9 @@ private:
     static bool orOptPass(const Instance& inst, Tour& t) {
         const int n = inst.n;
         bool any = false;
-        for (int L = 1; L <= 3 && L < n - 2; ++L) {
+        for (int L = 1; L <= 3 && L < n -2; ++L) {
             for (int i = 0; i + L <= n; ++i) {
-                const int prev = t[(i - 1 + n) % n], next = t[(i + L) % n];
+                const int prev = t[(i -1 + n) % n], next = t[(i+ L) % n];
                 const int s0 = t[i], s1 = t[i + L - 1];
                 const double removeGain =
                     inst.dist(prev, s0) + inst.dist(s1, next) - inst.dist(prev, next);
@@ -151,7 +150,7 @@ private:
                     }
                 }
                 if (bestK >= 0) {
-                    Tour seg(t.begin() + i, t.begin() + i + L);
+                    Tour seg(t.begin() + i, t.begin() +i + L);
                     if (bestRev) std::reverse(seg.begin(), seg.end());
                     Tour nt;
                     nt.reserve(n);
