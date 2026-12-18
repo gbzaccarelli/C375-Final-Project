@@ -157,7 +157,32 @@ public:
         }
         out << "<text x='" << pad << "' y='18' font-size='13'>" << label << "</text>\n</svg>\n";
     }
+  
+      void saveBeamInput(const std::string& path,
+                       int timeLimit,
+                       int visitTime,
+                       int beamWidth) const {
 
+        std::ofstream out(path);
+
+        if (!out)
+            throw std::runtime_error("Cannot create " + path);
+
+        out << n << "\n";
+        out << timeLimit << " " << visitTime << " " << beamWidth << "\n";
+
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                out << static_cast<int>(std::ceil(dist(i, j)));
+
+                if (j < n - 1)
+                    out << " ";
+            }
+            out << "\n";
+        }
+    }
+
+  
 private:
     std::vector<double> dist_;  // flat n*n matrix
     static size_t idx(int n, int i, int j) { return static_cast<size_t>(i) * n + j; }
